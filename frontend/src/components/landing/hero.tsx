@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, Play, ShieldCheck, Sparkles, Zap } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 const highlights = [
   { title: "Discovery to delivery", detail: "Turn rough client ideas into execution-ready plans." },
@@ -32,10 +33,12 @@ export function Hero() {
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button size="lg">
-              Start Your First Project
-              <ArrowRight className="h-4 w-4" />
-            </Button>
+            <Link href="/projects/new">
+                <Button size="lg">
+                    Start Your First Project
+                    <ArrowRight className="h-4 w-4" />
+                </Button>
+            </Link>
             <Button variant="secondary" size="lg">
               <Play className="h-4 w-4" />
               Explore Platform
