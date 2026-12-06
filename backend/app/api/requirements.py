@@ -1,11 +1,14 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy.orm import Session
 
+from app.api.dependencies import get_project_or_404
 from app.database import get_db
 from app.schemas.requirement import (
     RequirementCreate,
     RequirementResponse,
+    RequirementUpdate,
 )
+from app.services.activity_service import ActivityService
 from app.services.requirement_service import RequirementService
 
 
@@ -21,7 +24,8 @@ def create_requirement(
     payload: RequirementCreate,
     db: Session = Depends(get_db),
 ):
-    return RequirementService.create(
+    get_project_or_404(db, project_id)
+    requirement = RequirementService.create(
         db=db,
         project_id=project_id,
         knowledge_source_id=payload.knowledge_source_id,
@@ -31,6 +35,14 @@ def create_requirement(
         priority=payload.priority,
         source=payload.source,
     )
+    ActivityService.record(
+        db=db,
+        project_id=project_id,
+        title="Requirement added",
+        description=f'Added requirement "{requirement.title}".',
+        category="requirements",
+    )
+    return requirement
 
 
 @router.get("", response_model=list[RequirementResponse])
@@ -38,6 +50,7 @@ def list_requirements(
     project_id: int,
     db: Session = Depends(get_db),
 ):
+    get_project_or_404(db, project_id)
     return RequirementService.list_by_project(
         db=db,
         project_id=project_id,
@@ -62,3 +75,49 @@ def get_requirement(
         )
 
     return requirement
+
+
+@router.patch("/{requirement_id}", response_model=RequirementResponse)
+def update_requirement(
+    project_id: int,
+    requirement_id: int,
+    updates: RequirementUpdate,
+    db: Session = Depends(get_db),
+):
+    requirement = RequirementService.get(
+        db=db,
+        requirement_id=requirement_id,
+    )
+
+    if requirement is None or requirement.project_id != project_id:
+        raise HTTPException(
+            status_code=404,
+            detail="Requirement not found",
+        )
+
+    return RequirementService.update(
+        db=db,
+        requirement=requirement,
+        updates=updates,
+    )
+
+
+@router.delete("/{requirement_id}", status_code=204)
+def delete_requirement(
+    project_id: int,
+    requirement_id: int,
+    db: Session = Depends(get_db),
+):
+    requirement = RequirementService.get(
+        db=db,
+        requirement_id=requirement_id,
+    )
+
+    if requirement is None or requirement.project_id != project_id:
+        raise HTTPException(
+            status_code=404,
+            detail="Requirement not found",
+        )
+
+    RequirementService.delete(db=db, requirement_id=requirement_id)
+    return Response(status_code=204)

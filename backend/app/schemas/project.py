@@ -54,6 +54,28 @@ class ProjectCreate(BaseModel):
         return ProjectOutputs() if value is None else value
 
 
+class ProjectUpdate(BaseModel):
+    project_name: str | None = None
+    client_name: str | None = None
+    industry: str | None = None
+    description: str | None = None
+
+    discovery_method: (
+        Literal["upload", "voice", "manual", "documents"] | None
+    ) = None
+
+    discovery_notes: str | None = None
+    documents_required: list[str] | None = None
+    timeline: str | None = None
+    team_size: int | None = None
+
+    priority: (
+        Literal["low", "medium", "high", "critical"] | None
+    ) = None
+
+    outputs: ProjectOutputs | None = None
+
+
 class ProjectResponse(ProjectCreate):
     id: int
 

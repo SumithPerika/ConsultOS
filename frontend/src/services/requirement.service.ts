@@ -6,6 +6,7 @@ export interface RequirementApiResponse {
   id: number;
   project_id: number;
   knowledge_source_id: number | null;
+  epic_id: number | null;
   title: string;
   description: string;
   requirement_type: string;
@@ -22,6 +23,15 @@ export interface CreateRequirementPayload {
   priority?: string;
   knowledge_source_id?: number | null;
   source?: string;
+}
+
+export interface UpdateRequirementPayload {
+  title?: string;
+  description?: string;
+  requirement_type?: string;
+  priority?: string;
+  status?: string;
+  epic_id?: number | null;
 }
 
 async function parseError(response: Response): Promise<never> {
@@ -73,6 +83,7 @@ export async function listRequirements(
 ): Promise<RequirementApiResponse[]> {
   const response = await fetch(
     `${API_BASE_URL}/projects/${projectId}/requirements`,
+    { cache: "no-store" },
   );
 
   if (!response.ok) {
@@ -88,6 +99,7 @@ export async function getRequirement(
 ): Promise<RequirementApiResponse> {
   const response = await fetch(
     `${API_BASE_URL}/projects/${projectId}/requirements/${requirementId}`,
+    { cache: "no-store" },
   );
 
   if (!response.ok) {
@@ -95,4 +107,43 @@ export async function getRequirement(
   }
 
   return response.json();
+}
+
+export async function updateRequirement(
+  projectId: string | number,
+  requirementId: number,
+  updates: UpdateRequirementPayload,
+): Promise<RequirementApiResponse> {
+  const response = await fetch(
+    `${API_BASE_URL}/projects/${projectId}/requirements/${requirementId}`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(updates),
+    },
+  );
+
+  if (!response.ok) {
+    await parseError(response);
+  }
+
+  return response.json();
+}
+
+export async function deleteRequirement(
+  projectId: string | number,
+  requirementId: number,
+): Promise<void> {
+  const response = await fetch(
+    `${API_BASE_URL}/projects/${projectId}/requirements/${requirementId}`,
+    {
+      method: "DELETE",
+    },
+  );
+
+  if (!response.ok) {
+    await parseError(response);
+  }
 }

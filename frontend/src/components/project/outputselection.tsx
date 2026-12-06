@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { StepComponentProps, ProjectFormData } from '@/components/project/types';
 import { ArrowLeft, Sparkles } from 'lucide-react';
 

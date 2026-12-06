@@ -11,7 +11,7 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-zinc-950/80 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-        <Link href="#" className="flex items-center gap-3" aria-label="ConsultOS home">
+        <Link href="/" className="flex items-center gap-3" aria-label="ConsultOS home">
           <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 shadow-lg shadow-cyan-500/20">
             <Sparkles className="h-5 w-5 text-white" />
           </div>
@@ -29,12 +29,17 @@ export function Navbar() {
               {item}
             </Link>
           ))}
+          <Link href="/projects" className="text-cyan-300 transition hover:text-cyan-200">
+            Workspaces
+          </Link>
         </nav>
 
-        <Button size="sm" className="hidden sm:inline-flex">
-          Book a demo
-          <ArrowRight className="h-4 w-4" />
-        </Button>
+        <Link href="/projects/new">
+          <Button size="sm" className="hidden sm:inline-flex">
+            New Project
+            <ArrowRight className="h-4 w-4" />
+          </Button>
+        </Link>
       </div>
     </header>
   );

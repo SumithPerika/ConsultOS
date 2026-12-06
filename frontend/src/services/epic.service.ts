@@ -26,6 +26,20 @@ export interface EpicRequirement {
   created_at: string;
 }
 
+export interface GenerateEpicsResponse {
+  project_id: number;
+  epics_created: number;
+  requirements_assigned: number;
+  validation: Record<string, unknown>;
+  epics: Array<{
+    id: number;
+    title: string;
+    description: string;
+    priority: string;
+    ai_confidence: number;
+  }>;
+}
+
 async function parseError(response: Response): Promise<never> {
   let message = `Request failed (${response.status})`;
 
@@ -88,6 +102,28 @@ export async function listEpicRequirements(
     {
       method: "GET",
       cache: "no-store",
+    },
+  );
+
+  if (!response.ok) {
+    await parseError(response);
+  }
+
+  return response.json();
+}
+
+export async function generateEpics(
+  projectId: string | number,
+  force = false,
+): Promise<GenerateEpicsResponse> {
+  const response = await fetch(
+    `${API_BASE_URL}/projects/${projectId}/epics/generate`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ force }),
     },
   );
 

@@ -1,6 +1,7 @@
 from sqlalchemy.orm import Session
 
 from app.models.requirement import Requirement
+from app.schemas.requirement import RequirementUpdate
 
 
 class RequirementService:
@@ -100,6 +101,21 @@ class RequirementService:
             )
             .first()
         )
+
+    @staticmethod
+    def update(
+        db: Session,
+        requirement: Requirement,
+        updates: RequirementUpdate,
+    ) -> Requirement:
+        payload = updates.model_dump(exclude_unset=True)
+
+        for field, value in payload.items():
+            setattr(requirement, field, value)
+
+        db.commit()
+        db.refresh(requirement)
+        return requirement
 
     @staticmethod
     def delete(

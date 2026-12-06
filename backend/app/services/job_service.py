@@ -63,6 +63,36 @@ class JobService:
         return job
 
     @staticmethod
+    def complete(
+        db: Session,
+        job: Job,
+        result: str | None = None,
+    ) -> Job:
+        return JobService.update(
+            db=db,
+            job=job,
+            status="completed",
+            progress=100,
+            current_stage="Completed",
+            result=result,
+        )
+
+    @staticmethod
+    def fail(
+        db: Session,
+        job: Job,
+        message: str,
+    ) -> Job:
+        return JobService.update(
+            db=db,
+            job=job,
+            status="failed",
+            progress=0,
+            current_stage="Failed",
+            error_message=message,
+        )
+
+    @staticmethod
     def get(
         db: Session,
         job_id: int,

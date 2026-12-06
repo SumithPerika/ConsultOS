@@ -18,6 +18,9 @@ from app.models.knowledge_chunk import KnowledgeChunk
 from app.models.requirement import Requirement
 from app.models.job import Job
 from app.models.epic import Epic
+from app.models.deliverable import Deliverable
+from app.models.activity_log import ActivityLog
+from app.models.analysis_result import AnalysisResult
 
 
 # ---------------------------------------------------------

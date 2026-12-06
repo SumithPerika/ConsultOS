@@ -18,6 +18,7 @@ import {
 
 interface EpicListProps {
   projectId: string | number;
+  refreshKey?: number;
 }
 
 const priorityStyles: Record<string, string> = {
@@ -26,7 +27,7 @@ const priorityStyles: Record<string, string> = {
   low: "bg-emerald-500/10 text-emerald-300 border-emerald-400/20",
 };
 
-export function EpicList({ projectId }: EpicListProps) {
+export function EpicList({ projectId, refreshKey = 0 }: EpicListProps) {
   const [epics, setEpics] = useState<EpicApiResponse[]>([]);
   const [expandedEpic, setExpandedEpic] = useState<number | null>(null);
   const [requirements, setRequirements] = useState<
@@ -59,7 +60,7 @@ export function EpicList({ projectId }: EpicListProps) {
     }
 
     loadEpics();
-  }, [projectId]);
+  }, [projectId, refreshKey]);
 
   async function toggleEpic(epicId: number) {
     if (expandedEpic === epicId) {

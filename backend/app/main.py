@@ -4,8 +4,13 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 import app.models  # noqa: F401
+from app.api.activity import router as activity_router
+from app.api.agents import router as agent_router
+from app.api.deliverables import router as deliverable_router
+from app.api.discovery import router as discovery_router
 from app.api.documents import router as document_router
 from app.api.epics import router as epic_router
+from app.api.jobs import router as job_router
 from app.api.knowledge import router as knowledge_router
 from app.api.projects import router as project_router
 from app.api.requirements import router as requirement_router
@@ -57,30 +62,22 @@ app.add_middleware(
 # API Routers
 # ---------------------------------------------------------
 
-app.include_router(
+for api_router in (
     project_router,
-    prefix=settings.API_PREFIX,
-)
-
-app.include_router(
     document_router,
-    prefix=settings.API_PREFIX,
-)
-
-app.include_router(
     requirement_router,
-    prefix=settings.API_PREFIX,
-)
-
-app.include_router(
     knowledge_router,
-    prefix=settings.API_PREFIX,
-)
-
-app.include_router(
     epic_router,
-    prefix=settings.API_PREFIX,
-)
+    deliverable_router,
+    job_router,
+    agent_router,
+    activity_router,
+    discovery_router,
+):
+    app.include_router(
+        api_router,
+        prefix=settings.API_PREFIX,
+    )
 
 
 # ---------------------------------------------------------

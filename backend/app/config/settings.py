@@ -1,35 +1,3 @@
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from app.core.config import Settings, get_settings, settings
 
-
-class Settings(BaseSettings):
-    # ==========================
-    # Application
-    # ==========================
-    APP_NAME: str = "ConsultOS"
-
-    ENVIRONMENT: str = "development"
-
-    # ==========================
-    # Gemini
-    # ==========================
-    GEMINI_API_KEY: str
-
-    GEMINI_MODEL: str = "gemini-2.5-flash"
-
-    GEMINI_TEMPERATURE: float = 0.2
-
-    GEMINI_MAX_OUTPUT_TOKENS: int = 8192
-
-    # ==========================
-    # AI
-    # ==========================
-    AI_PROVIDER: str = "gemini"
-
-    model_config = SettingsConfigDict(
-        env_file=".env",
-        env_file_encoding="utf-8",
-        extra="ignore",
-    )
-
-
-settings = Settings()
+__all__ = ["Settings", "get_settings", "settings"]

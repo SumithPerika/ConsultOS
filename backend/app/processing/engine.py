@@ -2,6 +2,7 @@ from sqlalchemy.orm import Session
 
 from app.models.document import Document
 from app.processing.readers.factory import DocumentReaderFactory
+from app.services.activity_service import ActivityService
 from app.services.job_service import JobService
 from app.services.knowledge_chunk_service import KnowledgeChunkService
 from app.services.knowledge_source_service import KnowledgeSourceService
@@ -144,6 +145,18 @@ class DocumentProcessingEngine:
                 status="completed",
                 stage="Completed",
                 progress=100,
+            )
+
+            ActivityService.record(
+                db=db,
+                project_id=document.project_id,
+                title="Document analyzed",
+                description=(
+                    f'Processed "{document.file_name}" into '
+                    f"{len(chunks)} knowledge chunk(s)."
+                ),
+                category="discovery",
+                status="completed",
             )
 
             print("=" * 80)

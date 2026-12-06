@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   CheckCircle2,
   FileText,
@@ -17,6 +17,7 @@ import {
 
 interface UploadedFilesProps {
   refreshKey: number;
+  onSettled?: () => void;
 }
 
 function getStatusColor(status: string) {
@@ -26,7 +27,10 @@ function getStatusColor(status: string) {
   return "text-zinc-400";
 }
 
-export function UploadedFiles({ refreshKey }: UploadedFilesProps) {
+export function UploadedFiles({
+  refreshKey,
+  onSettled,
+}: UploadedFilesProps) {
   const params = useParams();
   const projectId = params.projectId as string;
 
@@ -34,27 +38,55 @@ export function UploadedFiles({ refreshKey }: UploadedFilesProps) {
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const hadPendingRef = useRef(false);
 
-  const loadDocuments = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
+  const loadDocuments = useCallback(
+    async (silent = false) => {
+      try {
+        if (!silent) {
+          setLoading(true);
+        }
+        setError(null);
 
-      const data = await listDocuments(projectId);
-      setFiles(data);
-    } catch (err) {
-      console.error(err);
-      setError("Unable to load uploaded documents.");
-    } finally {
-      setLoading(false);
-    }
-  }, [projectId]);
+        const data = await listDocuments(projectId);
+        setFiles(data);
+
+        const hasPending = data.some(
+          (doc) => doc.status === "uploaded" || doc.status === "processing"
+        );
+        if (hadPendingRef.current && !hasPending && onSettled) {
+          onSettled();
+        }
+        hadPendingRef.current = hasPending;
+      } catch (err) {
+        console.error(err);
+        setError("Unable to load uploaded documents.");
+      } finally {
+        if (!silent) {
+          setLoading(false);
+        }
+      }
+    },
+    [projectId, onSettled]
+  );
 
   useEffect(() => {
     if (projectId) {
       loadDocuments();
     }
   }, [projectId, refreshKey, loadDocuments]);
+
+  const hasPendingFiles = files.some(
+    (doc) => doc.status === "uploaded" || doc.status === "processing"
+  );
+
+  useEffect(() => {
+    if (!projectId || !hasPendingFiles) return;
+    const timer = setInterval(() => {
+      loadDocuments(true);
+    }, 2500);
+    return () => clearInterval(timer);
+  }, [projectId, hasPendingFiles, loadDocuments]);
 
   const handleDelete = async (documentId: number, fileName: string) => {
     const confirmed = window.confirm(
@@ -67,6 +99,9 @@ export function UploadedFiles({ refreshKey }: UploadedFilesProps) {
       setDeletingId(documentId);
       await deleteDocument(projectId, documentId);
       await loadDocuments();
+      if (onSettled) {
+        onSettled();
+      }
     } catch (err) {
       console.error(err);
       setError("Unable to delete document.");

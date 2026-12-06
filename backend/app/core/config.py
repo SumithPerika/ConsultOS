@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     # AI Providers
     # ---------------------------------------------------------
 
+    GEMINI_API_KEY: str = ""
+
     GOOGLE_API_KEY: str = ""
 
     OPENAI_API_KEY: str = ""
@@ -24,6 +26,12 @@ class Settings(BaseSettings):
 
     GEMINI_MODEL: str = "gemini-2.5-flash"
 
+    GEMINI_TEMPERATURE: float = 0.2
+
+    GEMINI_MAX_OUTPUT_TOKENS: int = 8192
+
+    AI_PROVIDER: str = "gemini"
+
     # ---------------------------------------------------------
     # Application
     # ---------------------------------------------------------
@@ -31,6 +39,8 @@ class Settings(BaseSettings):
     APP_NAME: str = "ConsultOS API"
 
     APP_VERSION: str = "0.1.0"
+
+    ENVIRONMENT: str = "development"
 
     API_PREFIX: str = "/api/v1"
 
@@ -47,6 +57,10 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore",
     )
+
+    @property
+    def active_gemini_api_key(self) -> str:
+        return self.GEMINI_API_KEY or self.GOOGLE_API_KEY
 
 
 @lru_cache

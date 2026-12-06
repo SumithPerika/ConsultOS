@@ -21,9 +21,9 @@ class AnalysisResult(Base):
         index=True,
     )
 
-    knowledge_source_id: Mapped[int] = mapped_column(
+    knowledge_source_id: Mapped[int | None] = mapped_column(
         ForeignKey("knowledge_sources.id"),
-        nullable=False,
+        nullable=True,
         index=True,
     )
 

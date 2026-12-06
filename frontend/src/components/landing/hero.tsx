@@ -39,10 +39,12 @@ export function Hero() {
                     <ArrowRight className="h-4 w-4" />
                 </Button>
             </Link>
-            <Button variant="secondary" size="lg">
-              <Play className="h-4 w-4" />
-              Explore Platform
-            </Button>
+            <Link href="/projects">
+              <Button variant="secondary" size="lg">
+                <Play className="h-4 w-4" />
+                Explore Platform
+              </Button>
+            </Link>
           </div>
 
           <div className="mt-10 grid gap-4 sm:grid-cols-2">

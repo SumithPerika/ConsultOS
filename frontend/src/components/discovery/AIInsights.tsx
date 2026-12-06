@@ -33,7 +33,7 @@ export function AIInsights() {
       ) : (
         <div className="mt-6 space-y-3">
           {insights.map((insight) => {
-            const Icon = insightIconMap[insight.type];
+            const Icon = insightIconMap[insight.type] ?? Info;
 
             return (
               <div

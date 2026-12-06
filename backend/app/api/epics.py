@@ -1,10 +1,15 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from app.api.dependencies import get_project_or_404
 from app.database import get_db
 from app.schemas.epic import EpicResponse
 from app.schemas.requirement import RequirementResponse
+from app.schemas.workspace import EpicGenerateRequest
+from app.services.activity_service import ActivityService
+from app.services.epic_generation_service import EpicGenerationService
 from app.services.epic_service import EpicService
+from app.services.job_service import JobService
 
 
 router = APIRouter(
@@ -21,10 +26,64 @@ def list_epics(
     project_id: int,
     db: Session = Depends(get_db),
 ):
+    get_project_or_404(db, project_id)
     return EpicService.list_by_project(
         db=db,
         project_id=project_id,
     )
+
+
+@router.post("/generate")
+def generate_epics(
+    project_id: int,
+    payload: EpicGenerateRequest | None = None,
+    db: Session = Depends(get_db),
+):
+    get_project_or_404(db, project_id)
+    force = payload.force if payload else False
+
+    job = JobService.create(
+        db=db,
+        project_id=project_id,
+        job_type="epic_generation",
+    )
+    JobService.update(
+        db=db,
+        job=job,
+        status="running",
+        progress=30,
+        current_stage="Generating Epics with AI",
+    )
+
+    try:
+        result = EpicGenerationService.generate_for_project(
+            db=db,
+            project_id=project_id,
+            force=force,
+        )
+    except ValueError as exc:
+        JobService.fail(db=db, job=job, message=str(exc))
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        JobService.fail(db=db, job=job, message=str(exc))
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+    JobService.complete(
+        db=db,
+        job=job,
+        result=f"Created {result.get('epics_created', 0)} epics.",
+    )
+    ActivityService.record(
+        db=db,
+        project_id=project_id,
+        title="Epics generated",
+        description=(
+            f"Generated {result.get('epics_created', 0)} epic(s) and assigned "
+            f"{result.get('requirements_assigned', 0)} requirement(s)."
+        ),
+        category="requirements",
+    )
+    return result
 
 
 @router.get(

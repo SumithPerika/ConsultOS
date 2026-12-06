@@ -13,6 +13,7 @@ import {
   Settings,
   Sparkles,
   ArrowUpRight,
+  ArrowLeft,
 } from "lucide-react";
 
 const navigation = [
@@ -64,43 +65,40 @@ export function ProjectSidebar() {
 
   return (
     <aside className="rounded-[2rem] border border-white/10 bg-zinc-950/70 p-5 shadow-[0_0_0_1px_rgba(255,255,255,0.02)] lg:sticky lg:top-6">
+      <div className="flex items-center justify-between gap-2">
+        <Link href="/projects" className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400">
+            <Sparkles className="h-5 w-5 text-white" />
+          </div>
 
-      {/* Logo */}
+          <div>
+            <p className="text-sm font-semibold text-white">
+              ConsultOS
+            </p>
 
-      <div className="flex items-center gap-3">
-
-        <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400">
-
-          <Sparkles className="h-5 w-5 text-white" />
-
-        </div>
-
-        <div>
-
-          <p className="text-sm font-semibold text-white">
-            ConsultOS
-          </p>
-
-          <p className="text-xs text-zinc-500">
-            AI Consulting Workspace
-          </p>
-
-        </div>
-
+            <p className="text-xs text-zinc-500">
+              AI Consulting Workspace
+            </p>
+          </div>
+        </Link>
       </div>
 
-      {/* Navigation */}
+      <div className="mt-4">
+        <Link
+          href="/projects"
+          className="inline-flex items-center gap-1.5 text-xs text-zinc-400 transition hover:text-white"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          All Projects
+        </Link>
+      </div>
 
-      <nav className="mt-8 space-y-1">
-
+      <nav className="mt-6 space-y-1">
         {navigation.map((item) => {
-
           const Icon = item.icon;
-
           const href = projectId
             ? `/projects/${projectId}/${item.href}`
             : "/projects";
-
           const active = pathname === href;
 
           return (
@@ -114,19 +112,13 @@ export function ProjectSidebar() {
               }`}
             >
               <Icon className="h-4 w-4" />
-
               <span>{item.label}</span>
-
             </Link>
           );
         })}
-
       </nav>
 
-      {/* Workspace Status */}
-
       <div className="mt-8 rounded-2xl border border-cyan-500/20 bg-cyan-500/10 p-4">
-
         <p className="text-sm font-semibold text-cyan-200">
           Workspace Status
         </p>
@@ -135,16 +127,14 @@ export function ProjectSidebar() {
           Your AI consulting workspace is active and ready for document generation.
         </p>
 
-        <button className="mt-4 inline-flex items-center gap-2 text-sm text-white hover:text-cyan-300 transition-colors">
-
+        <Link
+          href={projectId ? `/projects/${projectId}/agents` : "/projects"}
+          className="mt-4 inline-flex items-center gap-2 text-sm text-white transition-colors hover:text-cyan-300"
+        >
           Open Runtime
-
           <ArrowUpRight className="h-4 w-4" />
-
-        </button>
-
+        </Link>
       </div>
-
     </aside>
   );
 }

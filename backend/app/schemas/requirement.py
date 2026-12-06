@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class RequirementCreate(BaseModel):
@@ -12,11 +12,20 @@ class RequirementCreate(BaseModel):
     source: str = "manual"
 
 
+class RequirementUpdate(BaseModel):
+    title: str | None = None
+    description: str | None = None
+    requirement_type: str | None = None
+    priority: str | None = None
+    status: str | None = None
+    epic_id: int | None = None
+
+
 class RequirementResponse(RequirementCreate):
     id: int
     project_id: int
+    epic_id: int | None = None
     status: str
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
