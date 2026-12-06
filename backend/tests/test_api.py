@@ -260,6 +260,126 @@ class ConsultOSApiTests(unittest.TestCase):
         self.assertEqual(activity_res.status_code, 200)
         self.assertGreaterEqual(len(activity_res.json()), 3)
 
+    def test_auth_flow_and_project_ownership(self) -> None:
+        reg = self.client.post(
+            "/api/v1/auth/register",
+            json={
+                "email": "alice@example.com",
+                "full_name": "Alice Consultant",
+                "password": "password123",
+            },
+        )
+        self.assertEqual(reg.status_code, 200)
+        token_alice = reg.json()["access_token"]
+        alice_id = reg.json()["user"]["id"]
+
+        # Duplicate registration rejected
+        dup = self.client.post(
+            "/api/v1/auth/register",
+            json={
+                "email": "alice@example.com",
+                "full_name": "Alice Duplicate",
+                "password": "password123",
+            },
+        )
+        self.assertEqual(dup.status_code, 409)
+
+        # Login + /me
+        login = self.client.post(
+            "/api/v1/auth/login",
+            json={"email": "alice@example.com", "password": "password123"},
+        )
+        self.assertEqual(login.status_code, 200)
+
+        me = self.client.get(
+            "/api/v1/auth/me",
+            headers={"Authorization": f"Bearer {token_alice}"},
+        )
+        self.assertEqual(me.status_code, 200)
+        self.assertEqual(me.json()["email"], "alice@example.com")
+
+        # Register Bob
+        bob_res = self.client.post(
+            "/api/v1/auth/register",
+            json={
+                "email": "bob@example.com",
+                "full_name": "Bob Reviewer",
+                "password": "password123",
+            },
+        )
+        token_bob = bob_res.json()["access_token"]
+
+        # Create project as Alice
+        create_res = self.client.post(
+            "/api/v1/projects",
+            headers={"Authorization": f"Bearer {token_alice}"},
+            json={
+                "project_name": "Owned Project",
+                "client_name": "Alice Client",
+                "industry": "AI",
+                "description": "Owned workspace",
+            },
+        )
+        self.assertEqual(create_res.status_code, 200)
+        owned_id = create_res.json()["id"]
+        self.assertEqual(create_res.json()["owner_id"], alice_id)
+
+        # Enforce AUTH_REQUIRED=True
+        with patch("app.api.projects.settings.AUTH_REQUIRED", True), patch(
+            "app.api.dependencies.settings.AUTH_REQUIRED", True
+        ):
+            self.assertEqual(
+                self.client.get(f"/api/v1/projects/{owned_id}").status_code,
+                401,
+            )
+            self.assertEqual(
+                self.client.get(
+                    f"/api/v1/projects/{owned_id}",
+                    headers={"Authorization": f"Bearer {token_bob}"},
+                ).status_code,
+                403,
+            )
+            self.assertEqual(
+                self.client.get(
+                    f"/api/v1/projects/{owned_id}",
+                    headers={"Authorization": f"Bearer {token_alice}"},
+                ).status_code,
+                200,
+            )
+
+    def test_voice_discovery_capture_and_transcription(self) -> None:
+        project = self._create_sample_project()
+        project_id = project["id"]
+
+        # Text transcript capture (run_analysis=False to avoid background task touching closed SQLite)
+        res_text = self.client.post(
+            f"/api/v1/projects/{project_id}/discovery/voice",
+            data={
+                "transcript": "Stakeholders need SSO and SOC2 audit exports.",
+                "run_analysis": "false",
+            },
+        )
+        self.assertEqual(res_text.status_code, 200)
+        self.assertIn("SOC2 audit exports", res_text.json()["discovery_notes"])
+
+        # Audio upload transcription via mocked AIClient.transcribe_audio
+        with patch("app.api.discovery.AIClient") as mock_ai:
+            mock_ai.return_value.transcribe_audio.return_value = (
+                "Transcribed audio requirement: real-time SLA dashboard."
+            )
+            res_audio = self.client.post(
+                f"/api/v1/projects/{project_id}/discovery/voice",
+                data={"run_analysis": "false"},
+                files={
+                    "audio": ("meeting.webm", b"fake-audio-bytes", "audio/webm"),
+                },
+            )
+        self.assertEqual(res_audio.status_code, 200)
+        self.assertIn(
+            "real-time SLA dashboard",
+            res_audio.json()["discovery_notes"],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

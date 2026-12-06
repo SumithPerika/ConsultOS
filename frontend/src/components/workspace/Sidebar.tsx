@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useParams } from "next/navigation";
 
@@ -14,7 +15,11 @@ import {
   Sparkles,
   ArrowUpRight,
   ArrowLeft,
+  LogIn,
+  LogOut,
 } from "lucide-react";
+
+import { useAuthStore } from "@/store/auth";
 
 const navigation = [
   {
@@ -57,6 +62,17 @@ const navigation = [
 export function ProjectSidebar() {
   const pathname = usePathname();
   const params = useParams();
+
+  const user = useAuthStore((state) => state.user);
+  const hydrated = useAuthStore((state) => state.hydrated);
+  const hydrate = useAuthStore((state) => state.hydrate);
+  const clearSession = useAuthStore((state) => state.clearSession);
+
+  useEffect(() => {
+    if (!hydrated) {
+      hydrate();
+    }
+  }, [hydrated, hydrate]);
 
   const projectId =
     typeof params.projectId === "string"
@@ -134,6 +150,37 @@ export function ProjectSidebar() {
           Open Runtime
           <ArrowUpRight className="h-4 w-4" />
         </Link>
+      </div>
+
+      <div className="mt-4 flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2.5 text-xs">
+        {hydrated && user ? (
+          <>
+            <div className="min-w-0">
+              <p className="truncate font-medium text-zinc-200">
+                {user.full_name}
+              </p>
+              <p className="truncate text-[11px] text-zinc-500">
+                {user.email}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={clearSession}
+              className="ml-2 inline-flex items-center gap-1 rounded-lg px-2 py-1 text-zinc-400 transition hover:bg-white/5 hover:text-white"
+              title="Sign out"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+            </button>
+          </>
+        ) : (
+          <Link
+            href="/login"
+            className="inline-flex w-full items-center justify-between text-zinc-300 transition hover:text-white"
+          >
+            <span>Sign in to save ownership</span>
+            <LogIn className="h-3.5 w-3.5 text-cyan-300" />
+          </Link>
+        )}
       </div>
     </aside>
   );

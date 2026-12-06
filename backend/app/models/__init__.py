@@ -8,6 +8,7 @@ from app.models.knowledge_chunk import KnowledgeChunk
 from app.models.knowledge_source import KnowledgeSource
 from app.models.project import Project
 from app.models.requirement import Requirement
+from app.models.user import User
 
 __all__ = [
     "ActivityLog",
@@ -20,4 +21,5 @@ __all__ = [
     "KnowledgeSource",
     "Project",
     "Requirement",
+    "User",
 ]

@@ -78,5 +78,6 @@ class ProjectUpdate(BaseModel):
 
 class ProjectResponse(ProjectCreate):
     id: int
+    owner_id: int | None = None
 
     model_config = ConfigDict(from_attributes=True)

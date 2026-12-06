@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import app.models  # noqa: F401
 from app.api.activity import router as activity_router
 from app.api.agents import router as agent_router
+from app.api.auth import router as auth_router
 from app.api.deliverables import router as deliverable_router
 from app.api.discovery import router as discovery_router
 from app.api.documents import router as document_router
@@ -63,6 +64,7 @@ app.add_middleware(
 # ---------------------------------------------------------
 
 for api_router in (
+    auth_router,
     project_router,
     document_router,
     requirement_router,

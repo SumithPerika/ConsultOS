@@ -24,7 +24,9 @@ class Settings(BaseSettings):
 
     ANTHROPIC_API_KEY: str = ""
 
-    GEMINI_MODEL: str = "gemini-2.5-flash"
+    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
+
+    GEMINI_FALLBACK_MODEL: str = "gemini-3.5-flash-lite"
 
     GEMINI_TEMPERATURE: float = 0.2
 
@@ -47,6 +49,16 @@ class Settings(BaseSettings):
     DEBUG: bool = True
 
     AUTO_CREATE_TABLES: bool = False
+
+    # ---------------------------------------------------------
+    # Authentication
+    # ---------------------------------------------------------
+
+    AUTH_REQUIRED: bool = False
+
+    JWT_SECRET_KEY: str = "consultos-dev-secret-change-in-production"
+
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440
 
     # ---------------------------------------------------------
     # Environment

@@ -25,8 +25,10 @@ class ProjectService:
     def create_project(
         db: Session,
         project: ProjectCreate,
+        owner_id: int | None = None,
     ) -> Project:
         db_project = Project(
+            owner_id=owner_id,
             project_name=project.project_name,
             client_name=project.client_name,
             industry=project.industry,
@@ -62,8 +64,12 @@ class ProjectService:
     @staticmethod
     def list_projects(
         db: Session,
+        owner_id: int | None = None,
     ) -> list[Project]:
-        return db.query(Project).order_by(Project.id.desc()).all()
+        query = db.query(Project)
+        if owner_id is not None:
+            query = query.filter(Project.owner_id == owner_id)
+        return query.order_by(Project.id.desc()).all()
 
     @staticmethod
     def get_project(

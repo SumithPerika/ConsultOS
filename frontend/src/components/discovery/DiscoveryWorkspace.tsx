@@ -10,6 +10,7 @@ import { ProcessingStatus } from "@/components/discovery/ProcessingStatus";
 import { RequirementSummary } from "@/components/discovery/RequirementSummary";
 import { UploadedFiles } from "@/components/discovery/UploadedFiles";
 import { UploadZone } from "@/components/discovery/UploadZone";
+import { VoiceCapturePanel } from "@/components/discovery/VoiceCapturePanel";
 import { listRequirements } from "@/services/requirement.service";
 import {
   listAnalysis,
@@ -228,6 +229,8 @@ export function DiscoveryWorkspace() {
       )}
 
       <UploadZone onUploadComplete={refreshDocuments} />
+
+      <VoiceCapturePanel onCaptured={syncFromBackend} />
 
       <UploadedFiles
         refreshKey={refreshKey}

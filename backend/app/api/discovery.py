@@ -1,11 +1,13 @@
 import json
 
-from fastapi import APIRouter, BackgroundTasks, Depends
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
+from app.ai.client import AIClient
 from app.api.dependencies import get_project_or_404
 from app.database import SessionLocal, get_db
 from app.schemas.workspace import AnalysisResultResponse, JobResponse
+from app.services.activity_service import ActivityService
 from app.services.analysis_result_service import AnalysisResultService
 from app.services.job_service import JobService
 from app.services.project_service import ProjectService
@@ -44,6 +46,91 @@ def run_discovery(
     )
     background_tasks.add_task(_run_discovery_background, project_id, job.id)
     return job
+
+
+@router.post("/discovery/voice")
+async def capture_voice_discovery(
+    project_id: int,
+    background_tasks: BackgroundTasks,
+    transcript: str | None = Form(default=None),
+    run_analysis: bool = Form(default=True),
+    audio: UploadFile | None = File(default=None),
+    db: Session = Depends(get_db),
+):
+    project = get_project_or_404(db, project_id)
+
+    captured_text = (transcript or "").strip()
+
+    if audio is not None:
+        raw_bytes = await audio.read()
+        if not raw_bytes:
+            raise HTTPException(status_code=400, detail="Uploaded audio file is empty.")
+
+        content_type = audio.content_type or "audio/webm"
+        if content_type.startswith("text/"):
+            captured_text = raw_bytes.decode("utf-8", errors="ignore").strip()
+        else:
+            try:
+                ai_transcript = AIClient().transcribe_audio(
+                    audio_bytes=raw_bytes,
+                    mime_type=content_type,
+                    project_name=project.project_name,
+                )
+            except Exception as exc:
+                raise HTTPException(
+                    status_code=500,
+                    detail=f"Audio transcription failed: {exc}",
+                ) from exc
+
+            if ai_transcript:
+                captured_text = (
+                    f"{captured_text}\n\n{ai_transcript}".strip()
+                    if captured_text
+                    else ai_transcript
+                )
+
+    if not captured_text:
+        raise HTTPException(
+            status_code=400,
+            detail="Provide a voice transcript or audio recording.",
+        )
+
+    existing_notes = (project.discovery_notes or "").strip()
+    project.discovery_notes = (
+        f"{existing_notes}\n\n[Voice Note]\n{captured_text}".strip()
+        if existing_notes
+        else captured_text
+    )
+    if not project.discovery_method:
+        project.discovery_method = "voice"
+
+    db.commit()
+    db.refresh(project)
+
+    ActivityService.record(
+        db=db,
+        project_id=project.id,
+        title="Voice discovery captured",
+        description="Saved voice transcript to project discovery notes.",
+        category="discovery",
+        status="completed",
+    )
+
+    job_payload = None
+    if run_analysis:
+        job = JobService.create(
+            db=db,
+            project_id=project.id,
+            job_type="discovery_synthesis",
+        )
+        background_tasks.add_task(_run_discovery_background, project.id, job.id)
+        job_payload = JobResponse.model_validate(job)
+
+    return {
+        "transcript": captured_text,
+        "discovery_notes": project.discovery_notes,
+        "job": job_payload,
+    }
 
 
 @router.get("/analysis", response_model=list[AnalysisResultResponse])
