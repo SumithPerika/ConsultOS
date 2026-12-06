@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { StepComponentProps } from '@/components/project/types';
 import { UploadCloud, Mic, Keyboard, FileText, ArrowLeft, ArrowRight } from 'lucide-react';
 

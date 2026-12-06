@@ -1,6 +1,6 @@
-import React from 'react';
+﻿import React from 'react';
 import { StepComponentProps, ProjectFormData } from '@/components/project/types';
-import { ArrowLeft, ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowLeft, Sparkles } from 'lucide-react';
 
 export default function OutputSelection({ formData, updateFormData, onNext, onBack }: StepComponentProps) {
   const availableOutputs: { key: keyof ProjectFormData['outputs']; title: string; desc: string }[] = [

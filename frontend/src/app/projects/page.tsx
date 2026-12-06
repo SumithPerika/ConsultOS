@@ -10,8 +10,7 @@ import DeliverySection from '@/components/project/deliverysection';
 import OutputSelection from '@/components/project/outputselection';
 import ReviewWorkspace from '@/components/project/reviewworkspace';
 import { ProjectFormData } from '@/components/project/types';
-import { useProjectForm } from '@/lib/hooks/useProjectForm';
-import { useRouter } from "next/navigation";
+import { useProjectForm } from '@/hooks/useProjectForm';
 
 const STEPS = [
   'Project Details',
@@ -25,7 +24,6 @@ export default function CreateProjectWizardPage() {
   const [currentStep, setCurrentStep] = useState(1);
 
   const methods = useProjectForm();
-  const router = useRouter();
 
   const formData = methods.watch() as ProjectFormData;
 
@@ -42,8 +40,11 @@ export default function CreateProjectWizardPage() {
     });
   };
 
-  const handleNext = () =>
-    setCurrentStep((prev) => Math.min(prev + 1, STEPS.length));
+  const handleNext = () => {
+    if (currentStep < STEPS.length) {
+      setCurrentStep((prev) => prev + 1);
+    }
+  };
 
   const handleBack = () =>
     setCurrentStep((prev) => Math.max(prev - 1, 1));

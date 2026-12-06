@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { StepComponentProps } from '@/components/project/types';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 

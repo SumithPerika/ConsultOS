@@ -1,14 +1,36 @@
+"use client";
+
+import { Suspense } from "react";
+
+import { ProjectSidebar } from "@/components/workspace/Sidebar";
+import { Workspace } from "@/components/workspace/Workspace";
 import { AgentPanel } from "@/components/project-canvas/agent-panel";
-import { ProjectSidebar } from "@/components/project-canvas/sidebar";
-import { Workspace } from "@/components/project-canvas/workspace";
+
+function WorkspaceLoading() {
+  return (
+    <div className="flex min-h-[400px] items-center justify-center p-8">
+      <p className="text-sm text-zinc-400">
+        Loading workspace...
+      </p>
+    </div>
+  );
+}
 
 export default function ProjectCanvasPage() {
   return (
-    <main className="min-h-screen bg-zinc-950 px-4 py-6 text-zinc-100 sm:px-6 lg:px-8 lg:py-8">
-      <div className="mx-auto grid max-w-7xl gap-6 xl:grid-cols-[240px_minmax(0,1fr)_300px]">
+    <main className="min-h-screen bg-black text-white">
+      <div className="mx-auto flex min-h-screen max-w-[1800px] gap-6 p-6">
         <ProjectSidebar />
-        <Workspace />
-        <AgentPanel />
+
+        <section className="min-w-0 flex-1">
+          <Suspense fallback={<WorkspaceLoading />}>
+            <Workspace />
+          </Suspense>
+        </section>
+
+        <div className="hidden w-96 shrink-0 xl:block">
+          <AgentPanel />
+        </div>
       </div>
     </main>
   );
