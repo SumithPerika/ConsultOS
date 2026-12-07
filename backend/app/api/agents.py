@@ -1,9 +1,10 @@
 from fastapi import APIRouter, BackgroundTasks, Depends
 from sqlalchemy.orm import Session
 
-from app.api.dependencies import get_project_or_404
+from app.api.dependencies import require_project_access
 from app.database import SessionLocal, get_db
 from app.models.epic import Epic
+from app.models.project import Project
 from app.models.requirement import Requirement
 from app.schemas.workspace import AgentStatusResponse
 from app.services.activity_service import ActivityService
@@ -159,9 +160,9 @@ def _run_pipeline_background(project_id: int) -> None:
 @router.get("", response_model=list[AgentStatusResponse])
 def list_agents(
     project_id: int,
+    project: Project = Depends(require_project_access),
     db: Session = Depends(get_db),
 ):
-    project = get_project_or_404(db, project_id)
     deliverables = DeliverableService.sync_for_project(db, project)
     jobs = JobService.list_project_jobs(db=db, project_id=project_id)
 
@@ -175,9 +176,9 @@ def list_agents(
 def run_agent_pipeline(
     project_id: int,
     background_tasks: BackgroundTasks,
+    project: Project = Depends(require_project_access),
     db: Session = Depends(get_db),
 ):
-    project = get_project_or_404(db, project_id)
     deliverables = DeliverableService.sync_for_project(db, project)
 
     for item in deliverables:

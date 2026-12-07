@@ -1,7 +1,9 @@
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Response, UploadFile
 from sqlalchemy.orm import Session
 
+from app.api.dependencies import require_project_access
 from app.database import SessionLocal, get_db
+from app.models.project import Project
 from app.schemas.document import DocumentResponse
 from app.services.document_service import DocumentService
 
@@ -33,6 +35,7 @@ def upload_document(
     project_id: int,
     background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
+    _project: Project = Depends(require_project_access),
     db: Session = Depends(get_db),
 ):
     document = DocumentService.upload_document(
@@ -53,6 +56,7 @@ def upload_document(
 @router.get("", response_model=list[DocumentResponse])
 def list_documents(
     project_id: int,
+    _project: Project = Depends(require_project_access),
     db: Session = Depends(get_db),
 ):
     return DocumentService.list_documents(
@@ -65,6 +69,7 @@ def list_documents(
 def get_document(
     project_id: int,
     document_id: int,
+    _project: Project = Depends(require_project_access),
     db: Session = Depends(get_db),
 ):
     return DocumentService.get_document(
@@ -78,6 +83,7 @@ def get_document(
 def process_document(
     project_id: int,
     document_id: int,
+    _project: Project = Depends(require_project_access),
     db: Session = Depends(get_db),
 ):
     return DocumentService.process_document(
@@ -91,6 +97,7 @@ def process_document(
 def delete_document(
     project_id: int,
     document_id: int,
+    _project: Project = Depends(require_project_access),
     db: Session = Depends(get_db),
 ):
     DocumentService.delete_document(

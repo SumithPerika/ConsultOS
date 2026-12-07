@@ -46,9 +46,13 @@ class Settings(BaseSettings):
 
     API_PREFIX: str = "/api/v1"
 
-    DEBUG: bool = True
+    DEBUG: bool = False
 
     AUTO_CREATE_TABLES: bool = False
+
+    CORS_ORIGINS: str = "http://localhost:3000,http://127.0.0.1:3000"
+
+    UPLOAD_DIR: str = "uploads"
 
     # ---------------------------------------------------------
     # Authentication
@@ -73,6 +77,14 @@ class Settings(BaseSettings):
     @property
     def active_gemini_api_key(self) -> str:
         return self.GEMINI_API_KEY or self.GOOGLE_API_KEY
+
+    @property
+    def cors_origins_list(self) -> list[str]:
+        return [
+            origin.strip()
+            for origin in self.CORS_ORIGINS.split(",")
+            if origin.strip()
+        ]
 
 
 @lru_cache

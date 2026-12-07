@@ -1,8 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy.orm import Session
 
-from app.api.dependencies import get_project_or_404
+from app.api.dependencies import require_project_access
 from app.database import get_db
+from app.models.project import Project
 from app.schemas.requirement import (
     RequirementCreate,
     RequirementResponse,
@@ -22,9 +23,9 @@ router = APIRouter(
 def create_requirement(
     project_id: int,
     payload: RequirementCreate,
+    _project: Project = Depends(require_project_access),
     db: Session = Depends(get_db),
 ):
-    get_project_or_404(db, project_id)
     requirement = RequirementService.create(
         db=db,
         project_id=project_id,
@@ -48,9 +49,9 @@ def create_requirement(
 @router.get("", response_model=list[RequirementResponse])
 def list_requirements(
     project_id: int,
+    _project: Project = Depends(require_project_access),
     db: Session = Depends(get_db),
 ):
-    get_project_or_404(db, project_id)
     return RequirementService.list_by_project(
         db=db,
         project_id=project_id,
@@ -61,6 +62,7 @@ def list_requirements(
 def get_requirement(
     project_id: int,
     requirement_id: int,
+    _project: Project = Depends(require_project_access),
     db: Session = Depends(get_db),
 ):
     requirement = RequirementService.get(
@@ -82,6 +84,7 @@ def update_requirement(
     project_id: int,
     requirement_id: int,
     updates: RequirementUpdate,
+    _project: Project = Depends(require_project_access),
     db: Session = Depends(get_db),
 ):
     requirement = RequirementService.get(
@@ -106,6 +109,7 @@ def update_requirement(
 def delete_requirement(
     project_id: int,
     requirement_id: int,
+    _project: Project = Depends(require_project_access),
     db: Session = Depends(get_db),
 ):
     requirement = RequirementService.get(

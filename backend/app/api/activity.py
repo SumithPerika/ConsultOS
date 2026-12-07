@@ -1,8 +1,9 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
-from app.api.dependencies import get_project_or_404
+from app.api.dependencies import require_project_access
 from app.database import get_db
+from app.models.project import Project
 from app.schemas.workspace import ActivityLogResponse
 from app.services.activity_service import ActivityService
 
@@ -15,9 +16,9 @@ router = APIRouter(
 @router.get("", response_model=list[ActivityLogResponse])
 def list_activity(
     project_id: int,
+    project: Project = Depends(require_project_access),
     db: Session = Depends(get_db),
 ):
-    project = get_project_or_404(db, project_id)
     entries = ActivityService.list_by_project(db=db, project_id=project_id)
 
     if not entries:

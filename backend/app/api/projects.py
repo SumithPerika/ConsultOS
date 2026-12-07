@@ -1,9 +1,10 @@
 from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy.orm import Session
 
-from app.api.dependencies import get_current_user_optional, get_project_or_404
+from app.api.dependencies import get_current_user_optional, require_project_access
 from app.core.config import settings
 from app.database import get_db
+from app.models.project import Project
 from app.models.user import User
 from app.schemas.project import ProjectCreate, ProjectResponse, ProjectUpdate
 from app.services.project_service import ProjectService
@@ -45,38 +46,31 @@ def list_projects(
 
 @router.get("/{project_id}", response_model=ProjectResponse)
 def get_project(
-    project_id: int,
-    db: Session = Depends(get_db),
-    current_user: User | None = Depends(get_current_user_optional),
+    project: Project = Depends(require_project_access),
 ):
-    return get_project_or_404(db=db, project_id=project_id, current_user=current_user)
+    return project
 
 
 @router.patch("/{project_id}", response_model=ProjectResponse)
 def update_project(
-    project_id: int,
     updates: ProjectUpdate,
+    project: Project = Depends(require_project_access),
     db: Session = Depends(get_db),
-    current_user: User | None = Depends(get_current_user_optional),
 ):
-    get_project_or_404(db=db, project_id=project_id, current_user=current_user)
-    project = ProjectService.update_project(
+    return ProjectService.update_project(
         db=db,
-        project_id=project_id,
+        project_id=project.id,
         updates=updates,
     )
-    return project
 
 
 @router.delete("/{project_id}", status_code=204)
 def delete_project(
-    project_id: int,
+    project: Project = Depends(require_project_access),
     db: Session = Depends(get_db),
-    current_user: User | None = Depends(get_current_user_optional),
 ):
-    get_project_or_404(db=db, project_id=project_id, current_user=current_user)
     ProjectService.delete_project(
         db=db,
-        project_id=project_id,
+        project_id=project.id,
     )
     return Response(status_code=204)

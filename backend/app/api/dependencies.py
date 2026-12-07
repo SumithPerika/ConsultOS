@@ -59,3 +59,15 @@ def get_project_or_404(
             raise HTTPException(status_code=403, detail="Access denied")
 
     return project
+
+
+def require_project_access(
+    project_id: int,
+    db: Session = Depends(get_db),
+    current_user: User | None = Depends(get_current_user_optional),
+) -> Project:
+    return get_project_or_404(
+        db=db,
+        project_id=project_id,
+        current_user=current_user,
+    )

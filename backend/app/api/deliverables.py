@@ -1,8 +1,9 @@
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from app.api.dependencies import get_project_or_404
+from app.api.dependencies import require_project_access
 from app.database import SessionLocal, get_db
+from app.models.project import Project
 from app.schemas.deliverable import DeliverableResponse
 from app.services.deliverable_service import DELIVERABLE_META, DeliverableService
 from app.services.project_service import ProjectService
@@ -26,10 +27,9 @@ def _run_all_deliverables_background(project_id: int) -> None:
 
 @router.get("", response_model=list[DeliverableResponse])
 def list_deliverables(
-    project_id: int,
+    project: Project = Depends(require_project_access),
     db: Session = Depends(get_db),
 ):
-    project = get_project_or_404(db, project_id)
     return DeliverableService.list_by_project(db=db, project=project)
 
 
@@ -37,9 +37,9 @@ def list_deliverables(
 def generate_all_deliverables(
     project_id: int,
     background_tasks: BackgroundTasks,
+    project: Project = Depends(require_project_access),
     db: Session = Depends(get_db),
 ):
-    project = get_project_or_404(db, project_id)
     deliverables = DeliverableService.sync_for_project(db, project)
 
     for item in deliverables:
@@ -61,8 +61,8 @@ def generate_all_deliverables(
     response_model=DeliverableResponse,
 )
 def generate_deliverable(
-    project_id: int,
     deliverable_key: str,
+    project: Project = Depends(require_project_access),
     db: Session = Depends(get_db),
 ):
     if deliverable_key not in DELIVERABLE_META:
@@ -70,8 +70,6 @@ def generate_deliverable(
             status_code=404,
             detail=f"Unknown deliverable key: {deliverable_key}",
         )
-
-    project = get_project_or_404(db, project_id)
 
     try:
         return DeliverableWorker.generate_deliverable(

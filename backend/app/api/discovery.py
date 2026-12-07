@@ -4,8 +4,9 @@ from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPExcepti
 from sqlalchemy.orm import Session
 
 from app.ai.client import AIClient
-from app.api.dependencies import get_project_or_404
+from app.api.dependencies import require_project_access
 from app.database import SessionLocal, get_db
+from app.models.project import Project
 from app.schemas.workspace import AnalysisResultResponse, JobResponse
 from app.services.activity_service import ActivityService
 from app.services.analysis_result_service import AnalysisResultService
@@ -36,9 +37,9 @@ def _run_discovery_background(project_id: int, job_id: int) -> None:
 def run_discovery(
     project_id: int,
     background_tasks: BackgroundTasks,
+    _project: Project = Depends(require_project_access),
     db: Session = Depends(get_db),
 ):
-    get_project_or_404(db, project_id)
     job = JobService.create(
         db=db,
         project_id=project_id,
@@ -55,9 +56,9 @@ async def capture_voice_discovery(
     transcript: str | None = Form(default=None),
     run_analysis: bool = Form(default=True),
     audio: UploadFile | None = File(default=None),
+    project: Project = Depends(require_project_access),
     db: Session = Depends(get_db),
 ):
-    project = get_project_or_404(db, project_id)
 
     captured_text = (transcript or "").strip()
 
@@ -136,9 +137,9 @@ async def capture_voice_discovery(
 @router.get("/analysis", response_model=list[AnalysisResultResponse])
 def list_analysis_results(
     project_id: int,
+    _project: Project = Depends(require_project_access),
     db: Session = Depends(get_db),
 ):
-    get_project_or_404(db, project_id)
     records = AnalysisResultService.list_by_project(db=db, project_id=project_id)
 
     results: list[AnalysisResultResponse] = []

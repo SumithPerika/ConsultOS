@@ -140,9 +140,6 @@ export async function submitVoiceDiscovery(
   discovery_notes: string;
   job: JobApiResponse | null;
 }> {
-  const API_BASE_URL =
-    process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000/api/v1";
-
   const formData = new FormData();
   if (options.transcript) {
     formData.append("transcript", options.transcript);
@@ -152,26 +149,12 @@ export async function submitVoiceDiscovery(
   }
   formData.append("run_analysis", String(options.runAnalysis ?? true));
 
-  const response = await fetch(
-    `${API_BASE_URL}/projects/${projectId}/discovery/voice`,
-    {
-      method: "POST",
-      body: formData,
-    }
-  );
-
-  if (!response.ok) {
-    let message = `Voice discovery failed (${response.status})`;
-    try {
-      const body = await response.json();
-      if (typeof body.detail === "string") {
-        message = body.detail;
-      }
-    } catch {
-      // Keep default message.
-    }
-    throw new Error(message);
-  }
-
-  return response.json();
+  return apiFetch<{
+    transcript: string;
+    discovery_notes: string;
+    job: JobApiResponse | null;
+  }>(`/projects/${projectId}/discovery/voice`, {
+    method: "POST",
+    body: formData,
+  });
 }

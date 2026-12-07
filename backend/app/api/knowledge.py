@@ -1,8 +1,10 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
+from app.api.dependencies import require_project_access
 from app.database import get_db
 from app.models.knowledge_chunk import KnowledgeChunk
+from app.models.project import Project
 from app.schemas.knowledge_chunk import KnowledgeChunkResponse
 
 
@@ -18,6 +20,7 @@ router = APIRouter(
 )
 def list_project_chunks(
     project_id: int,
+    _project: Project = Depends(require_project_access),
     db: Session = Depends(get_db),
 ):
     return (
@@ -38,6 +41,7 @@ def list_project_chunks(
 def list_source_chunks(
     project_id: int,
     knowledge_source_id: int,
+    _project: Project = Depends(require_project_access),
     db: Session = Depends(get_db),
 ):
     return (

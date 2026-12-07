@@ -4,14 +4,15 @@ import shutil
 from fastapi import HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.models.document import Document
 from app.services.knowledge_source_service import KnowledgeSourceService
 from app.workflows.document_processing_workflow import (
     DocumentProcessingWorkflow,
 )
 
-UPLOAD_DIR = Path("uploads")
-UPLOAD_DIR.mkdir(exist_ok=True)
+UPLOAD_DIR = Path(settings.UPLOAD_DIR)
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 
 class DocumentService:

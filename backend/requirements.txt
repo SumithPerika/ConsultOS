@@ -7,3 +7,6 @@ SQLAlchemy==2.0.42
 psycopg2-binary==2.9.10
 alembic==1.16.4
 python-multipart==0.0.20
+google-genai==2.16.0
+docling==2.110.0
+httpx==0.28.1

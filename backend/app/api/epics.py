@@ -1,8 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from app.api.dependencies import get_project_or_404
+from app.api.dependencies import require_project_access
 from app.database import get_db
+from app.models.project import Project
 from app.schemas.epic import EpicResponse
 from app.schemas.requirement import RequirementResponse
 from app.schemas.workspace import EpicGenerateRequest
@@ -24,9 +25,9 @@ router = APIRouter(
 )
 def list_epics(
     project_id: int,
+    _project: Project = Depends(require_project_access),
     db: Session = Depends(get_db),
 ):
-    get_project_or_404(db, project_id)
     return EpicService.list_by_project(
         db=db,
         project_id=project_id,
@@ -37,9 +38,9 @@ def list_epics(
 def generate_epics(
     project_id: int,
     payload: EpicGenerateRequest | None = None,
+    _project: Project = Depends(require_project_access),
     db: Session = Depends(get_db),
 ):
-    get_project_or_404(db, project_id)
     force = payload.force if payload else False
 
     job = JobService.create(
@@ -93,6 +94,7 @@ def generate_epics(
 def get_epic(
     project_id: int,
     epic_id: int,
+    _project: Project = Depends(require_project_access),
     db: Session = Depends(get_db),
 ):
     epic = EpicService.get(
@@ -116,6 +118,7 @@ def get_epic(
 def list_epic_requirements(
     project_id: int,
     epic_id: int,
+    _project: Project = Depends(require_project_access),
     db: Session = Depends(get_db),
 ):
     epic = EpicService.get(

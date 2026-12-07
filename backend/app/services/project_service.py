@@ -5,6 +5,7 @@ import shutil
 
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.models.activity_log import ActivityLog
 from app.models.analysis_result import AnalysisResult
 from app.models.deliverable import Deliverable
@@ -143,7 +144,7 @@ class ProjectService:
         db.delete(db_project)
         db.commit()
 
-        project_upload_dir = Path("uploads") / f"project_{project_id}"
+        project_upload_dir = Path(settings.UPLOAD_DIR) / f"project_{project_id}"
         if project_upload_dir.exists():
             shutil.rmtree(project_upload_dir, ignore_errors=True)
 

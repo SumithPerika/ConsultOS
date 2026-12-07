@@ -324,28 +324,58 @@ class ConsultOSApiTests(unittest.TestCase):
         owned_id = create_res.json()["id"]
         self.assertEqual(create_res.json()["owner_id"], alice_id)
 
-        # Enforce AUTH_REQUIRED=True
+        # Enforce AUTH_REQUIRED=True across projects and sub-routers
         with patch("app.api.projects.settings.AUTH_REQUIRED", True), patch(
             "app.api.dependencies.settings.AUTH_REQUIRED", True
         ):
-            self.assertEqual(
-                self.client.get(f"/api/v1/projects/{owned_id}").status_code,
-                401,
-            )
-            self.assertEqual(
-                self.client.get(
-                    f"/api/v1/projects/{owned_id}",
-                    headers={"Authorization": f"Bearer {token_bob}"},
-                ).status_code,
-                403,
-            )
-            self.assertEqual(
-                self.client.get(
-                    f"/api/v1/projects/{owned_id}",
-                    headers={"Authorization": f"Bearer {token_alice}"},
-                ).status_code,
-                200,
-            )
+            protected_paths = [
+                f"/api/v1/projects/{owned_id}",
+                f"/api/v1/projects/{owned_id}/deliverables",
+                f"/api/v1/projects/{owned_id}/agents",
+                f"/api/v1/projects/{owned_id}/jobs",
+                f"/api/v1/projects/{owned_id}/activity",
+                f"/api/v1/projects/{owned_id}/documents",
+                f"/api/v1/projects/{owned_id}/knowledge/chunks",
+                f"/api/v1/projects/{owned_id}/epics",
+                f"/api/v1/projects/{owned_id}/requirements",
+                f"/api/v1/projects/{owned_id}/analysis",
+            ]
+            for path in protected_paths:
+                self.assertEqual(self.client.get(path).status_code, 401, path)
+                self.assertEqual(
+                    self.client.get(
+                        path,
+                        headers={"Authorization": f"Bearer {token_bob}"},
+                    ).status_code,
+                    403,
+                    path,
+                )
+                self.assertEqual(
+                    self.client.get(
+                        path,
+                        headers={"Authorization": f"Bearer {token_alice}"},
+                    ).status_code,
+                    200,
+                    path,
+                )
+
+    def test_txt_reader_and_cors_config(self) -> None:
+        import tempfile
+        from pathlib import Path
+        from app.core.config import Settings
+        from app.processing.readers.docling_reader import DoclingReader
+
+        cfg = Settings(CORS_ORIGINS="https://app.example.com, https://admin.example.com")
+        self.assertEqual(
+            cfg.cors_origins_list,
+            ["https://app.example.com", "https://admin.example.com"],
+        )
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            sample_txt = Path(tmpdir) / "notes.txt"
+            sample_txt.write_text("Stakeholder requirement: SSO login.", encoding="utf-8")
+            extracted = DoclingReader().extract_text(str(sample_txt))
+            self.assertIn("SSO login", extracted)
 
     def test_voice_discovery_capture_and_transcription(self) -> None:
         project = self._create_sample_project()
